@@ -1,0 +1,1195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b18">
+  <title>NEON PULSE — 리듬을 타고 질주하라</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, Pretendard, "Noto Sans KR", system-ui, sans-serif;
+      background: #090b18;
+      color: #f5f6ff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #9298b6;
+      --cyan: #54f5dc;
+      --violet: #9c79ff;
+      --panel: rgba(18, 21, 43, .82);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(86, 67, 175, .2), transparent 48%),
+        radial-gradient(ellipse at 5% 55%, rgba(35, 213, 203, .08), transparent 35%),
+        #090b18;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      background-image: linear-gradient(rgba(132, 146, 210, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(132, 146, 210, .035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      content: "";
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+      pointer-events: none;
+    }
+
+    button { font: inherit; }
+
+    .shell {
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 27px 0 42px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 48px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 850;
+      letter-spacing: .16em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      transform: rotate(45deg);
+      border: 1px solid rgba(84, 245, 220, .8);
+      border-radius: 7px;
+      background: rgba(84, 245, 220, .1);
+      box-shadow: 0 0 20px rgba(84, 245, 220, .18), inset 0 0 12px rgba(84, 245, 220, .12);
+    }
+
+    .brand-mark span {
+      width: 9px;
+      height: 9px;
+      transform: rotate(-45deg);
+      border-radius: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .intro {
+      margin: 0 auto 28px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 13px;
+      color: var(--cyan);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .22em;
+    }
+
+    .eyebrow::before, .eyebrow::after {
+      width: 20px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan));
+      content: "";
+    }
+
+    .eyebrow::after { transform: rotate(180deg); }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(35px, 6vw, 61px);
+      font-weight: 900;
+      letter-spacing: .105em;
+      line-height: 1.05;
+      text-shadow: 0 0 35px rgba(156, 121, 255, .22);
+    }
+
+    h1 span {
+      color: var(--cyan);
+      text-shadow: 0 0 27px rgba(84, 245, 220, .42);
+    }
+
+    .subtitle {
+      margin: 13px 0 0;
+      color: #a4a9c2;
+      font-size: 14px;
+      letter-spacing: .015em;
+    }
+
+    .game-frame {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(138, 150, 210, .2);
+      border-radius: 15px;
+      background: #0c1022;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, .45), 0 0 50px rgba(98, 76, 195, .1);
+    }
+
+    .frame-top {
+      display: flex;
+      height: 43px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid rgba(144, 154, 205, .13);
+      background: rgba(20, 24, 48, .9);
+    }
+
+    .window-dots { display: flex; gap: 6px; }
+    .window-dots i { width: 7px; height: 7px; border-radius: 50%; background: #515875; }
+    .window-dots i:first-child { background: #ff6d8d; }
+    .window-dots i:nth-child(2) { background: #ffc968; }
+    .window-dots i:nth-child(3) { background: #54e6bd; }
+
+    .level-name {
+      color: #c9cce0;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .2em;
+    }
+
+    .difficulty {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #b7bdd3;
+      font-size: 10px;
+      letter-spacing: .08em;
+    }
+
+    .difficulty span {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: var(--level-color, #ffb45c);
+      box-shadow: 0 0 8px var(--level-color, rgba(255, 180, 92, .65));
+    }
+
+    .difficulty strong {
+      color: var(--level-color, #b7bdd3);
+      font-size: inherit;
+      font-weight: 750;
+    }
+
+    .level-picker { margin: 0 0 14px; }
+
+    .picker-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 0 2px 8px;
+    }
+
+    .picker-title {
+      color: #dce0f4;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .13em;
+    }
+
+    .picker-hint { color: #777f9e; font-size: 9px; }
+
+    .level-options {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .level-option {
+      display: grid;
+      min-width: 0;
+      min-height: 53px;
+      grid-template-columns: 25px 1fr;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 9px;
+      border: 1px solid rgba(138, 150, 210, .16);
+      border-radius: 8px;
+      background: rgba(18, 21, 43, .76);
+      color: #8f96b1;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+
+    .level-option:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--level-color) 60%, transparent);
+      background: rgba(28, 33, 63, .95);
+    }
+
+    .level-option[aria-pressed="true"] {
+      border-color: var(--level-color);
+      background: color-mix(in srgb, var(--level-color) 10%, rgba(18, 21, 43, .9));
+      box-shadow: inset 0 0 18px color-mix(in srgb, var(--level-color) 8%, transparent);
+      color: #fff;
+    }
+
+    .level-option:disabled { cursor: not-allowed; opacity: .58; }
+
+    .level-number {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      border: 1px solid rgba(165, 174, 218, .17);
+      border-radius: 6px;
+      color: var(--level-color);
+      font-size: 10px;
+      font-weight: 850;
+    }
+
+    .level-option[aria-pressed="true"] .level-number {
+      border-color: color-mix(in srgb, var(--level-color) 60%, transparent);
+      background: color-mix(in srgb, var(--level-color) 12%, transparent);
+    }
+
+    .level-detail { min-width: 0; }
+    .level-difficulty {
+      display: block;
+      overflow: hidden;
+      color: #e2e5f4;
+      font-size: 10px;
+      font-weight: 750;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .level-name-small {
+      display: block;
+      overflow: hidden;
+      margin-top: 2px;
+      color: #7e86a2;
+      font-size: 8px;
+      letter-spacing: .06em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 960 / 400;
+      min-height: 230px;
+      overflow: hidden;
+      background: #0c1022;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(8, 10, 23, .42);
+      text-align: center;
+      transition: opacity .2s ease, visibility .2s ease;
+    }
+
+    .stage-overlay.is-hidden { visibility: hidden; opacity: 0; pointer-events: none; }
+
+    .overlay-content {
+      display: flex;
+      max-width: 420px;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .play-emblem {
+      display: grid;
+      width: 66px;
+      height: 66px;
+      margin-bottom: 14px;
+      place-items: center;
+      border: 1px solid rgba(84, 245, 220, .7);
+      border-radius: 20px;
+      background: rgba(84, 245, 220, .1);
+      box-shadow: 0 0 40px rgba(84, 245, 220, .16), inset 0 0 20px rgba(84, 245, 220, .09);
+      transform: rotate(45deg);
+    }
+
+    .play-emblem span {
+      width: 0;
+      height: 0;
+      margin-left: 4px;
+      transform: rotate(-45deg);
+      border-top: 9px solid transparent;
+      border-bottom: 9px solid transparent;
+      border-left: 13px solid var(--cyan);
+      filter: drop-shadow(0 0 7px var(--cyan));
+    }
+
+    .overlay-kicker {
+      margin: 7px 0 0;
+      color: var(--cyan);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .22em;
+    }
+
+    .overlay-title {
+      margin: 7px 0 5px;
+      font-size: clamp(21px, 3vw, 28px);
+      font-weight: 850;
+      letter-spacing: .04em;
+    }
+
+    .overlay-copy {
+      margin: 0 0 18px;
+      color: #b0b5ca;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .primary-button {
+      min-width: 174px;
+      padding: 12px 23px;
+      border: 0;
+      border-radius: 7px;
+      background: linear-gradient(105deg, #55f2d8, #67d9ff);
+      color: #07151b;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .17em;
+      box-shadow: 0 6px 24px rgba(84, 245, 220, .22);
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+
+    .primary-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 9px 30px rgba(84, 245, 220, .34);
+    }
+
+    .primary-button:focus-visible, .icon-button:focus-visible {
+      outline: 2px solid white;
+      outline-offset: 3px;
+    }
+
+    .stage-hud {
+      position: absolute;
+      z-index: 1;
+      top: 16px;
+      right: 18px;
+      left: 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .hud-stat {
+      display: grid;
+      gap: 2px;
+      color: #8e95b3;
+      font-size: 8px;
+      font-weight: 750;
+      letter-spacing: .16em;
+    }
+
+    .hud-stat strong { color: #f5f6ff; font-size: 17px; letter-spacing: .04em; }
+    .hud-progress { width: min(40%, 280px); padding-top: 4px; text-align: center; }
+    .progress-copy { margin-bottom: 7px; color: #aeb4cc; font-size: 9px; letter-spacing: .1em; }
+    .progress-track { height: 4px; overflow: hidden; border-radius: 4px; background: rgba(190, 197, 233, .18); }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--violet), var(--cyan)); box-shadow: 0 0 10px var(--cyan); }
+
+    .frame-bottom {
+      display: flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-top: 1px solid rgba(144, 154, 205, .13);
+      background: rgba(16, 19, 39, .92);
+    }
+
+    .hint {
+      color: #969db8;
+      font-size: 10px;
+    }
+
+    .hint kbd {
+      display: inline-grid;
+      min-width: 21px;
+      height: 19px;
+      margin: 0 3px;
+      padding: 0 5px;
+      place-items: center;
+      border: 1px solid rgba(173, 183, 223, .24);
+      border-radius: 4px;
+      background: rgba(146, 158, 207, .1);
+      color: #dce1f6;
+      font: inherit;
+      font-size: 9px;
+    }
+
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 8px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: #abb1c9;
+      cursor: pointer;
+      font-size: 10px;
+      transition: color .15s, background .15s;
+    }
+
+    .icon-button:hover { background: rgba(157, 169, 220, .1); color: white; }
+    .icon-button svg { width: 14px; height: 14px; }
+
+    .info-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 13px;
+      margin-top: 14px;
+    }
+
+    .info-card {
+      display: flex;
+      min-height: 76px;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid rgba(138, 150, 210, .13);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+
+    .info-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 9px;
+      background: rgba(156, 121, 255, .12);
+      color: #bb9cff;
+      font-size: 15px;
+    }
+
+    .info-card:nth-child(2) .info-icon { background: rgba(84, 245, 220, .1); color: var(--cyan); }
+    .info-card:nth-child(3) .info-icon { background: rgba(255, 180, 92, .1); color: #ffc36f; }
+    .info-label { margin-bottom: 3px; color: #858ca8; font-size: 9px; font-weight: 750; letter-spacing: .12em; }
+    .info-value { color: #e8eaf7; font-size: 11px; font-weight: 700; }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 25px;
+      color: #656c89;
+      font-size: 9px;
+      letter-spacing: .08em;
+    }
+
+    .footer strong { color: #8e95b3; font-weight: 700; }
+
+    @media (max-width: 700px) {
+      .shell { width: min(100% - 28px, 600px); padding-top: 19px; }
+      .topbar { margin-bottom: 35px; }
+      .intro { margin-bottom: 22px; }
+      .subtitle { font-size: 12px; }
+      .stage { min-height: 205px; }
+      .level-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .level-option { min-height: 49px; padding: 6px 7px; }
+      .info-row { grid-template-columns: 1fr; gap: 8px; }
+      .info-card { min-height: 64px; }
+      .info-icon { width: 30px; height: 30px; }
+    }
+
+    @media (max-width: 420px) {
+      .top-meta { font-size: 10px; }
+      .frame-top { padding: 0 11px; }
+      .frame-bottom { padding: 0 10px; }
+      .hint { font-size: 9px; }
+      .stage-hud { top: 11px; right: 12px; left: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"><span></span></span>NEON PULSE</div>
+      <div class="top-meta"><span class="online-dot"></span>리듬 러너 · 브라우저 에디션</div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">ONE BUTTON. INFINITE RHYTHM.</div>
+      <h1 id="page-title">NEON <span>PULSE</span></h1>
+      <p class="subtitle">리듬을 타고, 장애물을 넘어, 당신만의 기록을 만들어 보세요.</p>
+    </section>
+
+    <section class="level-picker" aria-label="난이도 선택">
+      <div class="picker-heading">
+        <div class="picker-title">난이도 선택 <span>· 7 STAGES</span></div>
+        <div class="picker-hint">플레이 전 원하는 단계를 선택하세요</div>
+      </div>
+      <div class="level-options" id="level-options" role="group" aria-label="게임 난이도">
+        <button class="level-option" type="button" data-level="0" aria-pressed="true" style="--level-color:#54f5dc"><span class="level-number">01</span><span class="level-detail"><span class="level-difficulty">입문</span><span class="level-name-small">FIRST LIGHT</span></span></button>
+        <button class="level-option" type="button" data-level="1" aria-pressed="false" style="--level-color:#79e8a7"><span class="level-number">02</span><span class="level-detail"><span class="level-difficulty">초급</span><span class="level-name-small">WARM UP</span></span></button>
+        <button class="level-option" type="button" data-level="2" aria-pressed="false" style="--level-color:#b6ed72"><span class="level-number">03</span><span class="level-detail"><span class="level-difficulty">보통</span><span class="level-name-small">PULSE DRIVE</span></span></button>
+        <button class="level-option" type="button" data-level="3" aria-pressed="false" style="--level-color:#f1df62"><span class="level-number">04</span><span class="level-detail"><span class="level-difficulty">도전</span><span class="level-name-small">CYBER RUSH</span></span></button>
+        <button class="level-option" type="button" data-level="4" aria-pressed="false" style="--level-color:#ffb45c"><span class="level-number">05</span><span class="level-detail"><span class="level-difficulty">고급</span><span class="level-name-small">VOLTAGE</span></span></button>
+        <button class="level-option" type="button" data-level="5" aria-pressed="false" style="--level-color:#ff8c78"><span class="level-number">06</span><span class="level-detail"><span class="level-difficulty">전문가</span><span class="level-name-small">OVERDRIVE</span></span></button>
+        <button class="level-option" type="button" data-level="6" aria-pressed="false" style="--level-color:#ff6ba6"><span class="level-number">07</span><span class="level-detail"><span class="level-difficulty">마스터</span><span class="level-name-small">FINAL BEAT</span></span></button>
+      </div>
+    </section>
+
+    <section class="game-frame" aria-label="NEON PULSE 게임">
+      <div class="frame-top">
+        <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="level-name" id="current-level-name">01 &nbsp;·&nbsp; FIRST LIGHT</div>
+        <div class="difficulty"><span id="difficulty-dot"></span><strong id="difficulty-label">입문</strong></div>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="game" width="960" height="400" aria-label="플레이 영역. 스페이스바 또는 클릭으로 점프합니다."></canvas>
+        <div class="stage-hud" aria-live="polite">
+          <div class="hud-stat">SCORE<strong id="score">00000</strong></div>
+          <div class="hud-progress">
+            <div class="progress-copy"><span id="progress-label">FIRST LIGHT</span> <span id="progress-value">0%</span></div>
+            <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+          </div>
+          <div class="hud-stat" style="text-align:right">BEST<strong id="best">00000</strong></div>
+        </div>
+        <div class="stage-overlay" id="overlay">
+          <div class="overlay-content">
+            <div class="play-emblem" aria-hidden="true"><span></span></div>
+            <p class="overlay-kicker" id="overlay-kicker">READY WHEN YOU ARE</p>
+            <h2 class="overlay-title" id="overlay-title">첫 번째 비트를 시작하세요</h2>
+            <p class="overlay-copy" id="overlay-copy">점프 타이밍 하나로 완성하는 네온 질주.<br>박자에 맞춰 장애물을 뛰어넘으세요.</p>
+            <button class="primary-button" id="play-button" type="button">플레이 시작</button>
+          </div>
+        </div>
+      </div>
+      <div class="frame-bottom">
+        <div class="hint">점프 <kbd>SPACE</kbd> <kbd>↑</kbd> 또는 화면 탭 &nbsp;·&nbsp; 일시정지 <kbd>ESC</kbd></div>
+        <button class="icon-button" id="pause-button" type="button" aria-label="게임 일시정지" title="일시정지 (Esc)">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg>
+          <span id="pause-label">일시정지</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="info-row" aria-label="게임 정보">
+      <div class="info-card">
+        <div class="info-icon" aria-hidden="true">✦</div>
+        <div><div class="info-label">YOUR BEST</div><div class="info-value" id="best-caption">아직 기록이 없어요</div></div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon" aria-hidden="true">↗</div>
+        <div><div class="info-label">간단한 조작</div><div class="info-value">누르고 점프, 놓고 착지</div></div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon" aria-hidden="true">◈</div>
+        <div><div class="info-label">오늘의 도전</div><div class="info-value">첫 기록을 세워 보세요</div></div>
+      </div>
+    </section>
+
+    <footer class="footer"><span>NEON PULSE <strong>·</strong> FIND YOUR FLOW</span><span>MADE FOR THE MOMENT</span></footer>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const overlay = document.getElementById("overlay");
+      const playButton = document.getElementById("play-button");
+      const pauseButton = document.getElementById("pause-button");
+      const pauseLabel = document.getElementById("pause-label");
+      const scoreLabel = document.getElementById("score");
+      const bestLabel = document.getElementById("best");
+      const bestCaption = document.getElementById("best-caption");
+      const progressFill = document.getElementById("progress-fill");
+      const progressValue = document.getElementById("progress-value");
+      const overlayKicker = document.getElementById("overlay-kicker");
+      const overlayTitle = document.getElementById("overlay-title");
+      const overlayCopy = document.getElementById("overlay-copy");
+      const currentLevelName = document.getElementById("current-level-name");
+      const difficulty = document.querySelector(".difficulty");
+      const difficultyLabel = document.getElementById("difficulty-label");
+      const progressLabel = document.getElementById("progress-label");
+      const levelButtons = [...document.querySelectorAll(".level-option")];
+      const width = canvas.width;
+      const height = canvas.height;
+      const groundY = 324;
+      const player = { x: 150, y: groundY - 30, size: 30, vy: 0, rotation: 0, grounded: true };
+      const pattern = (gap, type, count = 1) => ({ gap, type, count });
+      const levels = [
+        { name: "FIRST LIGHT", difficulty: "입문", color: "#54f5dc", obstacleColor: "#54f5dc", obstacleEdge: "#d1fff7", spikeShape: "classic", glow: "rgba(54, 220, 205, .14)", speed: 4.8, maxSpeed: 5.4, gapScale: 1.05, goalDistance: 7000, patterns: [pattern(300, "spike"), pattern(320, "spike", 2), pattern(310, "block"), pattern(290, "spike"), pattern(350, "block"), pattern(330, "spike", 2)] },
+        { name: "WARM UP", difficulty: "초급", color: "#79e8a7", obstacleColor: "#79e8a7", obstacleEdge: "#d9ffe9", spikeShape: "hex", glow: "rgba(91, 220, 141, .14)", speed: 5.1, maxSpeed: 5.8, gapScale: 1.02, goalDistance: 7700, patterns: [pattern(310, "crystal"), pattern(330, "spike"), pattern(300, "block"), pattern(350, "crystal", 2), pattern(320, "pillar"), pattern(330, "spike", 2), pattern(300, "crystal")] },
+        { name: "PULSE DRIVE", difficulty: "보통", color: "#b6ed72", obstacleColor: "#b6ed72", obstacleEdge: "#efffc9", spikeShape: "crystal", glow: "rgba(169, 225, 75, .13)", speed: 5.4, maxSpeed: 6.2, gapScale: 1, goalDistance: 8400, patterns: [pattern(320, "crystal"), pattern(350, "saw"), pattern(310, "spike", 2), pattern(330, "block"), pattern(360, "orb"), pattern(320, "crystal", 2), pattern(350, "saw")] },
+        { name: "CYBER RUSH", difficulty: "도전", color: "#f1df62", obstacleColor: "#f1df62", obstacleEdge: "#fff7c0", spikeShape: "beam", glow: "rgba(235, 190, 65, .13)", speed: 5.8, maxSpeed: 6.7, gapScale: .98, goalDistance: 9100, patterns: [pattern(340, "laser"), pattern(320, "spike"), pattern(360, "block"), pattern(330, "laser", 2), pattern(350, "crystal"), pattern(320, "pillar"), pattern(350, "laser")] },
+        { name: "VOLTAGE", difficulty: "고급", color: "#ffb45c", obstacleColor: "#ff9d43", obstacleEdge: "#ffe0aa", spikeShape: "gear", glow: "rgba(248, 125, 45, .14)", speed: 6.2, maxSpeed: 7.2, gapScale: .96, goalDistance: 9800, patterns: [pattern(350, "saw"), pattern(330, "spike"), pattern(370, "pillar"), pattern(340, "saw", 2), pattern(360, "crystal"), pattern(330, "block"), pattern(370, "orb")] },
+        { name: "OVERDRIVE", difficulty: "전문가", color: "#ff8c78", obstacleColor: "#ff786c", obstacleEdge: "#ffd1c9", spikeShape: "prism", glow: "rgba(245, 93, 93, .15)", speed: 6.6, maxSpeed: 7.7, gapScale: .94, goalDistance: 10500, patterns: [pattern(360, "pillar"), pattern(340, "crystal"), pattern(380, "saw"), pattern(350, "laser"), pattern(370, "spike", 2), pattern(340, "pillar", 2), pattern(380, "orb")] },
+        { name: "FINAL BEAT", difficulty: "마스터", color: "#ff6ba6", obstacleColor: "#ff5f9e", obstacleEdge: "#ffd1e4", spikeShape: "core", glow: "rgba(237, 66, 160, .16)", speed: 7, maxSpeed: 8.2, gapScale: .92, goalDistance: 11200, patterns: [pattern(370, "orb"), pattern(350, "saw"), pattern(390, "laser"), pattern(360, "crystal", 2), pattern(380, "pillar"), pattern(350, "spike", 2), pattern(390, "orb", 2)] }
+      ];
+      const obstacleHeights = { spike: 34, block: 36, crystal: 42, pillar: 48, saw: 36, laser: 46, orb: 40 };
+      const spikeShapes = {
+        classic: [[0, 34], [17, 0], [34, 34]],
+        hex: [[1, 34], [6, 18], [13, 14], [17, 2], [23, 14], [29, 18], [34, 34]],
+        crystal: [[1, 34], [9, 15], [17, 0], [25, 15], [33, 34]],
+        beam: [[4, 34], [4, 13], [17, 0], [30, 13], [30, 34]],
+        gear: [[0, 34], [6, 23], [12, 25], [17, 1], [22, 25], [28, 23], [34, 34]],
+        prism: [[1, 34], [7, 17], [12, 7], [17, 0], [22, 7], [27, 17], [33, 34]],
+        core: [[1, 34], [1, 19], [9, 22], [17, 0], [25, 22], [33, 19], [33, 34]]
+      };
+      let obstacles = [];
+      let particles = [];
+      let mode = "ready";
+      let selectedLevelIndex = 0;
+      let distance = 0;
+      let score = 0;
+      let best = 0;
+      let speed = levels[0].speed;
+      let spawnX = 790;
+      let patternIndex = 0;
+      let lastTime = 0;
+      let animFrame = 0;
+      let audioContext;
+
+      try {
+        best = Number(localStorage.getItem("neon-pulse-best")) || 0;
+      } catch (error) {
+        console.warn("Best score could not be loaded.", error);
+      }
+
+      const formatted = value => String(value).padStart(5, "0");
+
+      function updateScore() {
+        scoreLabel.textContent = formatted(score);
+        bestLabel.textContent = formatted(best);
+        bestCaption.textContent = best ? `${best}점 · 계속 기록을 갱신해 보세요` : "아직 기록이 없어요";
+      }
+
+      function updateLevelDisplay() {
+        const level = levels[selectedLevelIndex];
+        currentLevelName.textContent = `${String(selectedLevelIndex + 1).padStart(2, "0")} \u00a0·\u00a0 ${level.name}`;
+        difficultyLabel.textContent = level.difficulty;
+        difficulty.style.setProperty("--level-color", level.color);
+        progressLabel.textContent = level.name;
+        levelButtons.forEach((button, index) => {
+          button.setAttribute("aria-pressed", String(index === selectedLevelIndex));
+          button.disabled = mode === "playing";
+        });
+      }
+
+      function selectLevel(index) {
+        if (mode === "playing" || !levels[index]) return;
+        selectedLevelIndex = index;
+        mode = "ready";
+        distance = 0;
+        score = 0;
+        speed = levels[index].speed;
+        player.y = groundY - player.size;
+        player.vy = 0;
+        player.rotation = 0;
+        player.grounded = true;
+        pauseLabel.textContent = "일시정지";
+        updateLevelDisplay();
+        updateScore();
+        progressValue.textContent = "0%";
+        progressFill.style.width = "0%";
+        showOverlay("ready");
+      }
+
+      function saveBestScore() {
+        if (score <= best) return;
+        best = score;
+        try {
+          localStorage.setItem("neon-pulse-best", String(best));
+        } catch (error) {
+          console.warn("Best score could not be saved.", error);
+        }
+      }
+
+      function showOverlay(kind) {
+        overlay.classList.remove("is-hidden");
+        if (kind === "ready") {
+          overlayKicker.textContent = "READY WHEN YOU ARE";
+          overlayTitle.textContent = `${String(selectedLevelIndex + 1).padStart(2, "0")}단계를 시작하세요`;
+          overlayCopy.innerHTML = `${levels[selectedLevelIndex].name} · ${levels[selectedLevelIndex].difficulty} 난이도<br>점프 타이밍에 맞춰 장애물을 뛰어넘으세요.`;
+          playButton.textContent = "플레이 시작";
+        } else if (kind === "dead") {
+          overlayKicker.textContent = "RUN COMPLETE";
+          overlayTitle.textContent = "좋은 시도였어요!";
+          overlayCopy.innerHTML = `이번 기록 <strong>${score}점</strong> · 다시 도전해서 기록을 갱신해 보세요.`;
+          playButton.textContent = "다시 도전";
+        } else if (kind === "complete") {
+          overlayKicker.textContent = "STAGE CLEAR";
+          overlayTitle.textContent = selectedLevelIndex === levels.length - 1 ? "7단계 모두 완주했어요!" : `${String(selectedLevelIndex + 1).padStart(2, "0")}단계 클리어!`;
+          overlayCopy.innerHTML = selectedLevelIndex === levels.length - 1
+            ? `최종 기록 <strong>${score}점</strong> · 모든 난이도를 정복했습니다.`
+            : `최종 기록 <strong>${score}점</strong> · 다음 난이도에 도전해 보세요.`;
+          playButton.textContent = selectedLevelIndex === levels.length - 1 ? "7단계 다시 플레이" : "다음 단계";
+        } else if (kind === "paused") {
+          overlayKicker.textContent = "TAKE YOUR TIME";
+          overlayTitle.textContent = "잠시 멈췄어요";
+          overlayCopy.innerHTML = "준비되면 이어서 달려보세요.<br>스페이스바 또는 아래 버튼으로 계속할 수 있어요.";
+          playButton.textContent = "계속하기";
+        }
+      }
+
+      function startGame() {
+        if (mode === "paused") {
+          mode = "playing";
+          overlay.classList.add("is-hidden");
+          pauseLabel.textContent = "일시정지";
+          updateLevelDisplay();
+          lastTime = performance.now();
+          return;
+        }
+        if (mode === "complete" && selectedLevelIndex < levels.length - 1) {
+          selectedLevelIndex++;
+          updateLevelDisplay();
+        }
+        mode = "playing";
+        const level = levels[selectedLevelIndex];
+        distance = 0;
+        score = 0;
+        speed = level.speed;
+        spawnX = 790;
+        patternIndex = 0;
+        obstacles = [];
+        particles = [];
+        player.y = groundY - player.size;
+        player.vy = 0;
+        player.rotation = 0;
+        player.grounded = true;
+        for (let i = 0; i < 3; i++) addObstacle();
+        overlay.classList.add("is-hidden");
+        pauseLabel.textContent = "일시정지";
+        updateLevelDisplay();
+        updateScore();
+        lastTime = performance.now();
+        playTone(440, .08);
+      }
+
+      function addObstacle() {
+        const level = levels[selectedLevelIndex];
+        const nextPattern = level.patterns[patternIndex % level.patterns.length];
+        patternIndex++;
+        obstacles.push({
+          x: spawnX,
+          type: nextPattern.type,
+          count: nextPattern.count,
+          height: obstacleHeights[nextPattern.type]
+        });
+        spawnX += Math.round(nextPattern.gap * level.gapScale);
+      }
+
+      function jump() {
+        if (mode === "ready" || mode === "dead" || mode === "complete") {
+          startGame();
+          return;
+        }
+        if (mode === "paused") {
+          startGame();
+          return;
+        }
+        if (mode !== "playing" || !player.grounded) return;
+        player.vy = -13.4;
+        player.grounded = false;
+        playTone(610, .055);
+        for (let i = 0; i < 5; i++) {
+          particles.push({ x: player.x + 15, y: groundY, vx: (Math.random() - .5) * 3, vy: -Math.random() * 2.4, life: 22 });
+        }
+      }
+
+      function pauseGame() {
+        if (mode === "playing") {
+          mode = "paused";
+          showOverlay("paused");
+          pauseLabel.textContent = "계속하기";
+          updateLevelDisplay();
+          return;
+        }
+        if (mode === "paused") startGame();
+      }
+
+      function die() {
+        if (mode !== "playing") return;
+        mode = "dead";
+        saveBestScore();
+        updateScore();
+        updateLevelDisplay();
+        showOverlay("dead");
+        playTone(160, .18);
+        for (let i = 0; i < 18; i++) {
+          particles.push({ x: player.x + 15, y: player.y + 15, vx: (Math.random() - .5) * 8, vy: (Math.random() - .5) * 8, life: 35 });
+        }
+      }
+
+      function playTone(frequency, duration) {
+        try {
+          audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+          if (audioContext.state === "suspended") audioContext.resume();
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(.035, audioContext.currentTime);
+          gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start();
+          oscillator.stop(audioContext.currentTime + duration);
+        } catch (error) {
+          console.warn("Audio is unavailable.", error);
+        }
+      }
+
+      function update(dt) {
+        if (mode !== "playing") return;
+        const frameScale = Math.min(dt / 16.667, 2);
+        const level = levels[selectedLevelIndex];
+        distance += speed * frameScale;
+        const acceleration = Math.min(distance / (level.goalDistance * .75), 1);
+        speed = level.speed + (level.maxSpeed - level.speed) * acceleration;
+        score = Math.floor(distance / 12);
+        updateScore();
+
+        player.vy += .72 * frameScale;
+        player.y += player.vy * frameScale;
+        if (player.y + player.size >= groundY) {
+          player.y = groundY - player.size;
+          player.vy = 0;
+          player.grounded = true;
+          player.rotation = Math.round(player.rotation / (Math.PI / 2)) * (Math.PI / 2);
+        } else {
+          player.grounded = false;
+          player.rotation += .105 * frameScale;
+        }
+
+        for (const obstacle of obstacles) obstacle.x -= speed * frameScale;
+        obstacles = obstacles.filter(obstacle => obstacle.x > -80);
+        while (obstacles.length < 4) addObstacle();
+
+        for (const obstacle of obstacles) {
+          const obstacleWidth = obstacle.count * 34;
+          const obstacleHeight = obstacle.height || obstacleHeights[obstacle.type] || 34;
+          const hitX = player.x + 5 < obstacle.x + obstacleWidth - 5 && player.x + player.size - 5 > obstacle.x + 5;
+          const hitY = player.y + player.size - 4 > groundY - obstacleHeight + 8;
+          if (hitX && hitY) {
+            die();
+            break;
+          }
+        }
+
+        particles = particles.filter(particle => particle.life > 0);
+        for (const particle of particles) {
+          particle.x += particle.vx * frameScale;
+          particle.y += particle.vy * frameScale;
+          particle.vy += .14 * frameScale;
+          particle.life -= frameScale;
+        }
+
+        const progress = Math.min(100, Math.floor(distance / level.goalDistance * 100));
+        progressValue.textContent = `${progress}%`;
+        progressFill.style.width = `${progress}%`;
+        if (distance >= level.goalDistance && mode === "playing") {
+          score = Math.floor(level.goalDistance / 12);
+          saveBestScore();
+          updateScore();
+          mode = "complete";
+          updateLevelDisplay();
+          showOverlay("complete");
+        }
+      }
+
+      function drawBackground(time) {
+        const level = levels[selectedLevelIndex];
+        const gradient = ctx.createLinearGradient(0, 0, 0, height);
+        gradient.addColorStop(0, "#11152d");
+        gradient.addColorStop(1, "#10142a");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, width, height);
+
+        const pulse = .5 + Math.sin(time / 650) * .5;
+        const glow = ctx.createRadialGradient(490, 180, 10, 490, 180, 380);
+        glow.addColorStop(0, level.glow);
+        glow.addColorStop(1, "rgba(25, 30, 70, 0)");
+        ctx.fillStyle = glow;
+        ctx.globalAlpha = .8 + pulse * .2;
+        ctx.fillRect(0, 0, width, height);
+        ctx.globalAlpha = 1;
+
+        ctx.strokeStyle = level.glow;
+        ctx.lineWidth = 1;
+        const shift = (distance * .36) % 48;
+        for (let x = -shift; x < width; x += 48) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, groundY);
+          ctx.stroke();
+        }
+        for (let y = 16; y < groundY; y += 48) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "rgba(115, 126, 201, .23)";
+        for (let i = 0; i < 26; i++) {
+          const x = (i * 197 + width - (distance * .17) % width) % width;
+          const y = 35 + (i * 83 % 205);
+          ctx.fillRect(x, y, i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1);
+        }
+
+        ctx.fillStyle = "#141a35";
+        ctx.fillRect(0, groundY, width, height - groundY);
+        ctx.fillStyle = level.glow;
+        ctx.fillRect(0, groundY, width, 3);
+        ctx.fillStyle = level.color;
+        ctx.shadowColor = level.color;
+        ctx.shadowBlur = 12;
+        ctx.fillRect(0, groundY, width, 2);
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = level.glow;
+        for (let x = -((distance * .8) % 50); x < width + 60; x += 50) {
+          ctx.beginPath();
+          ctx.moveTo(x, groundY + 2);
+          ctx.lineTo(x - 24, height);
+          ctx.stroke();
+        }
+      }
+
+      function drawObstacle(obstacle) {
+        const level = levels[selectedLevelIndex];
+        const count = obstacle.count || 1;
+        const type = obstacle.type;
+        const obstacleHeight = obstacle.height || obstacleHeights[type] || 34;
+        for (let i = 0; i < count; i++) {
+          const x = obstacle.x + i * 34;
+          const y = groundY - obstacleHeight;
+          ctx.save();
+          ctx.shadowColor = level.obstacleColor;
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = level.obstacleColor;
+          ctx.strokeStyle = level.obstacleEdge;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+
+          if (type === "spike") {
+            const points = spikeShapes[level.spikeShape];
+            ctx.moveTo(x + points[0][0], groundY - points[0][1]);
+            for (let point = 1; point < points.length; point++) {
+              ctx.lineTo(x + points[point][0], groundY - points[point][1]);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (type === "block") {
+            ctx.roundRect(x + 3, y + 3, 28, obstacleHeight - 3, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x + 10, y + 10);
+            ctx.lineTo(x + 24, y + 10);
+            ctx.moveTo(x + 10, y + 17);
+            ctx.lineTo(x + 24, y + 17);
+            ctx.stroke();
+          } else if (type === "crystal") {
+            ctx.moveTo(x + 17, y);
+            ctx.lineTo(x + 32, y + 17);
+            ctx.lineTo(x + 24, groundY);
+            ctx.lineTo(x + 10, groundY);
+            ctx.lineTo(x + 2, y + 17);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x + 17, y + 4);
+            ctx.lineTo(x + 17, groundY - 3);
+            ctx.stroke();
+          } else if (type === "pillar") {
+            ctx.moveTo(x + 7, groundY);
+            ctx.lineTo(x + 7, y + 9);
+            ctx.lineTo(x + 17, y);
+            ctx.lineTo(x + 27, y + 9);
+            ctx.lineTo(x + 27, groundY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x + 17, y + 12);
+            ctx.lineTo(x + 17, groundY - 4);
+            ctx.stroke();
+          } else if (type === "laser") {
+            ctx.roundRect(x + 9, y, 16, obstacleHeight, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = level.obstacleEdge;
+            ctx.fillRect(x + 15, y + 5, 4, obstacleHeight - 10);
+          } else if (type === "saw") {
+            const centerX = x + 17;
+            const centerY = groundY - 18;
+            for (let tooth = 0; tooth < 16; tooth++) {
+              const angle = -Math.PI / 2 + tooth * Math.PI / 8;
+              const radius = tooth % 2 === 0 ? 17 : 12;
+              const pointX = centerX + Math.cos(angle) * radius;
+              const pointY = centerY + Math.sin(angle) * radius;
+              if (tooth === 0) ctx.moveTo(pointX, pointY);
+              else ctx.lineTo(pointX, pointY);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 6, 0, Math.PI * 2);
+            ctx.fillStyle = level.obstacleEdge;
+            ctx.fill();
+          } else if (type === "orb") {
+            const centerX = x + 17;
+            const centerY = groundY - 20;
+            ctx.arc(centerX, centerY, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 9, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(centerX - 5, centerY - 5, 3, 0, Math.PI * 2);
+            ctx.fillStyle = level.obstacleEdge;
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawPlayer(time) {
+        const { x, y, size } = player;
+        const bob = mode === "ready" && player.grounded ? Math.sin(time / 250) * 3 : 0;
+        ctx.save();
+        ctx.translate(x + size / 2, y + size / 2 + bob);
+        ctx.rotate(player.rotation);
+        ctx.shadowColor = "#54f5dc";
+        ctx.shadowBlur = 21;
+        const gradient = ctx.createLinearGradient(-size / 2, -size / 2, size / 2, size / 2);
+        gradient.addColorStop(0, "#76ffe5");
+        gradient.addColorStop(1, "#3ab8d4");
+        ctx.fillStyle = gradient;
+        ctx.strokeStyle = "#c5fff5";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-size / 2, -size / 2, size, size, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#14263d";
+        ctx.fillRect(-7, -4, 4, 5);
+        ctx.fillRect(4, -4, 4, 5);
+        ctx.fillStyle = "rgba(255,255,255,.75)";
+        ctx.fillRect(-7, -5, 2, 2);
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        for (const particle of particles) {
+          ctx.globalAlpha = Math.max(0, particle.life / 35);
+          ctx.fillStyle = "#74ffe5";
+          ctx.fillRect(particle.x, particle.y, 4, 4);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function render(time) {
+        const dt = lastTime ? time - lastTime : 16.667;
+        lastTime = time;
+        update(dt);
+        drawBackground(time);
+        if (mode === "ready") {
+          obstacles = [
+            { x: 645 - ((time / 35) % 170), type: "spike", count: 1 },
+            { x: 850 - ((time / 35) % 170), type: "block", count: 1 }
+          ];
+        }
+        obstacles.forEach(drawObstacle);
+        drawPlayer(time);
+        drawParticles();
+        animFrame = requestAnimationFrame(render);
+      }
+
+      playButton.addEventListener("click", startGame);
+      pauseButton.addEventListener("click", pauseGame);
+      levelButtons.forEach((button, index) => {
+        button.addEventListener("click", () => selectLevel(index));
+      });
+      canvas.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        jump();
+      });
+      overlay.addEventListener("pointerdown", event => {
+        if (event.target === overlay) startGame();
+      });
+      window.addEventListener("keydown", event => {
+        if (event.code === "Space" || event.code === "ArrowUp") {
+          event.preventDefault();
+          if (!event.repeat) jump();
+        } else if (event.code === "Escape" || event.code === "KeyP") {
+          pauseGame();
+        }
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && mode === "playing") pauseGame();
+      });
+
+      updateScore();
+      updateLevelDisplay();
+      if (!animFrame) animFrame = requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
